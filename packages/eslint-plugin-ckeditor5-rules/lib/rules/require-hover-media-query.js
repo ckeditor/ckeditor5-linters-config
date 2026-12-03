@@ -147,7 +147,7 @@ function isPseudoClass( node, name ) {
 }
 
 function isHoverMediaQuery( atrule ) {
-	const queryList = atrule.prelude?.children?.[ 0 ];
+	const [ queryList ] = atrule.prelude?.children || [];
 
 	if ( atrule.name.toLowerCase() !== 'media' || queryList?.type !== 'MediaQueryList' ) {
 		return false;
