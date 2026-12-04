@@ -32,10 +32,12 @@ const cssTree = require( '@eslint/css-tree' );
  *
  * The rule reports three kinds of selectors:
  *
- * - The selectors of a rule where each selector has `:hover` outside `:not()`. The fix wraps the rule in
+ * - The selectors of a rule where each selector can match only with hover. The fix wraps the rule in
  *   `@media (hover: hover)` in its current position, thus the cascade order does not change.
  * - A `:hover` selector in a list with other selectors. Move the `:hover` selectors to a copy of the rule directly
  *   after it, inside the query. The other selectors stay in place, because they must also apply on touch devices.
+ *   This also applies to a list of options inside `:is()`, `:where()`, or `:has()`, for example
+ *   `:is(.a:hover, .a.ck-on)`.
  * - A selector with `:not(:hover)`. A tap also changes the elements that it matches, so it needs the query too. To
  *   keep its styles on touch devices, also put a copy of the rule into `@media (hover: none)`, with `:active` in
  *   place of `:hover`. The copy has the same specificity, and it excludes a pressed element, as `:not(:hover)` does
@@ -88,7 +90,7 @@ module.exports = {
 
 				const selectors = [ ...node.prelude.children ];
 				const hoverTypes = selectors.map( getHoverType );
-				const isFixable = hoverTypes.every( hoverType => hoverType === 'positive' );
+				const isFixable = hoverTypes.every( hoverType => hoverType === 'required' );
 
 				selectors.forEach( ( selector, index ) => {
 					if ( !hoverTypes[ index ] ) {
@@ -106,21 +108,37 @@ module.exports = {
 	}
 };
 
+// The results of a selector on a device that never applies `:hover`.
+const ALWAYS = 'always';
+const NEVER = 'never';
+const MAYBE = 'maybe';
+
+const NEGATED_RESULTS = { [ ALWAYS ]: NEVER, [ NEVER ]: ALWAYS, [ MAYBE ]: MAYBE };
+
+// Pseudo-classes that match exactly when one of their selectors matches.
+const SELECTOR_LIST_PSEUDO_CLASSES = new Set( [ 'is', 'where', 'matches' ] );
+
 /**
- * Returns `'positive'` for a selector with a `:hover` outside `:not()`, `'negated'` for a selector whose
- * `:hover` pseudo-classes are all negated, and `null` for a selector without `:hover`.
+ * Returns `'required'` for a selector that cannot match without hover, `'optional'` for a selector with a `:hover`
+ * outside `:not()` that can also match without hover, for example `:is(.a:hover, .a.ck-on)`, `'negated'` for
+ * a selector whose `:hover` pseudo-classes are all inside `:not()`, and `null` for a selector without `:hover`.
  */
 function getHoverType( selector ) {
 	let notDepth = 0;
-	let hoverType = null;
+	let hasHover = false;
+	let hasPositiveHover = false;
 
 	cssTree.walk( selector, {
 		enter( node ) {
 			if ( isPseudoClass( node, 'not' ) ) {
 				notDepth++;
 			} else if ( isPseudoClass( node, 'hover' ) ) {
+				hasHover = true;
+
 				// `:not(:not(:hover))` matches the hovered elements.
-				hoverType = notDepth % 2 === 0 ? 'positive' : hoverType || 'negated';
+				if ( notDepth % 2 === 0 ) {
+					hasPositiveHover = true;
+				}
 			}
 		},
 
@@ -131,7 +149,84 @@ function getHoverType( selector ) {
 		}
 	} );
 
-	return hoverType;
+	if ( !hasHover ) {
+		return null;
+	}
+
+	if ( matchWithoutHover( selector ) === NEVER ) {
+		return 'required';
+	}
+
+	return hasPositiveHover ? 'optional' : 'negated';
+}
+
+/**
+ * Tells whether a selector matches on a device that never applies `:hover`: always, never, or maybe.
+ */
+function matchWithoutHover( selector ) {
+	return matchAll( selector.children
+		.filter( node => node.type !== 'Combinator' )
+		.map( matchSimpleSelectorWithoutHover ) );
+}
+
+function matchSimpleSelectorWithoutHover( node ) {
+	if ( isPseudoClass( node, 'hover' ) ) {
+		return NEVER;
+	}
+
+	const argumentResults = getArgumentSelectors( node ).map( matchWithoutHover );
+
+	if ( !argumentResults.length ) {
+		return MAYBE;
+	}
+
+	const result = matchAny( argumentResults );
+
+	if ( isPseudoClass( node, 'not' ) ) {
+		return NEGATED_RESULTS[ result ];
+	}
+
+	if ( node.type === 'PseudoClassSelector' && SELECTOR_LIST_PSEUDO_CLASSES.has( node.name.toLowerCase() ) ) {
+		return result;
+	}
+
+	// `:has()`, `:host()`, `::slotted()`, and `:nth-child(An+B of S)` also need something else to match.
+	return result === NEVER ? NEVER : MAYBE;
+}
+
+// Each part of a selector must match.
+function matchAll( results ) {
+	if ( results.includes( NEVER ) ) {
+		return NEVER;
+	}
+
+	return results.every( result => result === ALWAYS ) ? ALWAYS : MAYBE;
+}
+
+// One of the selectors in a list must match.
+function matchAny( results ) {
+	if ( results.includes( ALWAYS ) ) {
+		return ALWAYS;
+	}
+
+	return results.every( result => result === NEVER ) ? NEVER : MAYBE;
+}
+
+// The selectors in the arguments of `:is()`, `:not()`, `:has()`, `:host()`, `::slotted()`, `:nth-child(An+B of S)`, and others.
+function getArgumentSelectors( node ) {
+	const selectors = [];
+
+	for ( const child of node.children || [] ) {
+		if ( child.type === 'Selector' ) {
+			selectors.push( child );
+		} else if ( child.type === 'SelectorList' ) {
+			selectors.push( ...child.children );
+		} else if ( child.type === 'Nth' && child.selector ) {
+			selectors.push( ...child.selector.children );
+		}
+	}
+
+	return selectors;
 }
 
 function getMessageId( hoverType, isFixable ) {

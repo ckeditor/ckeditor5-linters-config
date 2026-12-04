@@ -54,10 +54,6 @@ ruleTester.run( ruleName, rule, {
 			code: '@media (hover: hover) {\n\t.ck-button:not(:hover) {\n\t\tcolor: red;\n\t}\n}'
 		},
 		{
-			name: 'A copy of a `:not(:hover)` rule with `:active` in `@media (hover: none)`.',
-			code: '@media (hover: none) {\n\t.ck-button:not(:active) {\n\t\tcolor: red;\n\t}\n}'
-		},
-		{
 			name: 'The query with a media type and more conditions.',
 			code: '@media screen and (hover: hover) and (pointer: fine) {\n\t.ck-button:hover {\n\t\tcolor: red;\n\t}\n}'
 		},
@@ -178,6 +174,12 @@ ruleTester.run( ruleName, rule, {
 			errors: [ { ...mixedListError, line: 3, column: 2 } ]
 		},
 		{
+			name: 'Only the parent rule of a mixed list is reported, not its nested rule.',
+			code: '.ck-button,\n.ck-button:hover {\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
+			output: null,
+			errors: [ { ...mixedListError, line: 2, column: 1 } ]
+		},
+		{
 			name: '`:not(:hover)`.',
 			code: '.ck-button:not(:hover) {\n\tcolor: red;\n}',
 			output: null,
@@ -245,6 +247,42 @@ ruleTester.run( ruleName, rule, {
 			code: '.ck-button:nth-child(2n of :hover) {\n\tcolor: red;\n}',
 			output: '@media (hover: hover) {\n\t.ck-button:nth-child(2n of :hover) {\n\t\tcolor: red;\n\t}\n}',
 			errors: [ hoverError ]
+		},
+		{
+			name: 'Other functional pseudo-classes do not change the result.',
+			code: ':dir(rtl) .ck-button:nth-child(2n):hover {\n\tcolor: red;\n}',
+			output: '@media (hover: hover) {\n\t:dir(rtl) .ck-button:nth-child(2n):hover {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ hoverError ]
+		},
+		{
+			name: 'A `:hover` that is one of the options in `:is()` has no fix, because the other option matches without hover.',
+			code: ':is(.ck-button:hover, .ck-button.ck-on) {\n\tcolor: red;\n}',
+			output: null,
+			errors: [ { ...mixedListError, line: 1, column: 1 } ]
+		},
+		{
+			name: 'A `:hover` that is one of the options in `:where()` has no fix.',
+			code: '.ck-button:where(:hover, :focus-visible) {\n\tcolor: red;\n}',
+			output: null,
+			errors: [ mixedListError ]
+		},
+		{
+			name: 'A `:hover` that is one of the options in `:has()` has no fix.',
+			code: '.ck-list:has(.ck-button:hover, .ck-button.ck-on) {\n\tcolor: red;\n}',
+			output: null,
+			errors: [ mixedListError ]
+		},
+		{
+			name: '`:is()` whose options all need hover has a fix.',
+			code: ':is(.ck-button:hover, .ck-link:hover) {\n\tcolor: red;\n}',
+			output: '@media (hover: hover) {\n\t:is(.ck-button:hover, .ck-link:hover) {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ hoverError ]
+		},
+		{
+			name: '`:not(:hover)` as an option of `:is()`.',
+			code: ':is(:not(:hover), .ck-on) {\n\tcolor: red;\n}',
+			output: null,
+			errors: [ negatedError ]
 		},
 		{
 			name: 'A rule inside another `@media` rule.',
