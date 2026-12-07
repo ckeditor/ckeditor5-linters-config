@@ -7,6 +7,16 @@
 
 const cssTree = require( '@eslint/css-tree' );
 
+// The results of a selector on a device that never applies `:hover`.
+const ALWAYS = 'always';
+const NEVER = 'never';
+const MAYBE = 'maybe';
+
+const NEGATED_RESULTS = { [ ALWAYS ]: NEVER, [ NEVER ]: ALWAYS, [ MAYBE ]: MAYBE };
+
+// Pseudo-classes that match exactly when one of their selectors matches.
+const SELECTOR_LIST_PSEUDO_CLASSES = new Set( [ 'is', 'where' ] );
+
 /**
  * Mobile browsers apply `:hover` styles when the user taps an element, and the styles stay until the user taps
  * somewhere else. Thus, this rule requires each selector with `:hover`, also inside `:not()`, to be inside
@@ -108,16 +118,6 @@ module.exports = {
 	}
 };
 
-// The results of a selector on a device that never applies `:hover`.
-const ALWAYS = 'always';
-const NEVER = 'never';
-const MAYBE = 'maybe';
-
-const NEGATED_RESULTS = { [ ALWAYS ]: NEVER, [ NEVER ]: ALWAYS, [ MAYBE ]: MAYBE };
-
-// Pseudo-classes that match exactly when one of their selectors matches.
-const SELECTOR_LIST_PSEUDO_CLASSES = new Set( [ 'is', 'where', 'matches' ] );
-
 /**
  * Returns `'required'` for a selector that cannot match without hover, `'optional'` for a selector with a `:hover`
  * outside `:not()` that can also match without hover, for example `:is(.a:hover, .a.ck-on)`, `'negated'` for
@@ -164,7 +164,7 @@ function getHoverType( selector ) {
  * Tells whether a selector matches on a device that never applies `:hover`: always, never, or maybe.
  */
 function matchWithoutHover( selector ) {
-	return matchAll( selector.children
+	return matchAll( [ ...selector.children ]
 		.filter( node => node.type !== 'Combinator' )
 		.map( matchSimpleSelectorWithoutHover ) );
 }
@@ -214,19 +214,21 @@ function matchAny( results ) {
 
 // The selectors in the arguments of `:is()`, `:not()`, `:has()`, `:host()`, `::slotted()`, `:nth-child(An+B of S)`, and others.
 function getArgumentSelectors( node ) {
-	const selectors = [];
-
-	for ( const child of node.children || [] ) {
+	return [ ...( node.children || [] ) ].flatMap( child => {
 		if ( child.type === 'Selector' ) {
-			selectors.push( child );
-		} else if ( child.type === 'SelectorList' ) {
-			selectors.push( ...child.children );
-		} else if ( child.type === 'Nth' && child.selector ) {
-			selectors.push( ...child.selector.children );
+			return [ child ];
 		}
-	}
 
-	return selectors;
+		if ( child.type === 'SelectorList' ) {
+			return [ ...child.children ];
+		}
+
+		if ( child.type === 'Nth' && child.selector ) {
+			return [ ...child.selector.children ];
+		}
+
+		return [];
+	} );
 }
 
 function getMessageId( hoverType, isFixable ) {
