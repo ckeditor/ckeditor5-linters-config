@@ -17,17 +17,17 @@ importers:
   .:
     devDependencies:
       '@ckeditor/ckeditor5-dev-bump-year':
-        specifier: ^54.12.0
-        version: 54.12.0
+        specifier: ^54.12.1
+        version: 54.12.1
       '@ckeditor/ckeditor5-dev-changelog':
-        specifier: ^54.12.0
-        version: 54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.10.0)(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
+        specifier: ^54.12.1
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.10.0)(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
       '@ckeditor/ckeditor5-dev-ci':
-        specifier: ^54.12.0
-        version: 54.12.0
+        specifier: ^54.12.1
+        version: 54.12.1
       '@ckeditor/ckeditor5-dev-release-tools':
-        specifier: ^54.12.0
-        version: 54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.10.0)(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
+        specifier: ^54.12.1
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.10.0)(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
       '@inquirer/prompts':
         specifier: ^7.5.0
         version: 7.10.1(@types/node@24.10.0)
@@ -354,30 +354,30 @@ packages:
   '@cacheable/utils@2.4.1':
     resolution: {integrity: sha512-eiFgzCbIneyMlLOmNG4g9xzF7Hv3Mga4LjxjcSC/ues6VYq2+gUbQI8JqNuw/ZM8tJIeIaBGpswAsqV2V7ApgA==}
 
-  '@ckeditor/ckeditor5-dev-bump-year@54.12.0':
-    resolution: {integrity: sha512-xNCbjCYNl7wzNTQ/imt2guNt5tptfKDo2p6Y+B/Pd1/bZy2PFRkWPHQ2RvPlJ/NmY8mGhORH2ZJNecNiKNPsQg==}
+  '@ckeditor/ckeditor5-dev-bump-year@54.12.1':
+    resolution: {integrity: sha512-5uKjHFG/VRK5ndoE6B9PMJwJgcjrXCVkRz9wyt338lnvih/Mcyzp0k2BKw9Svcc4C9xDegnCY2n6MRy+WCV9kQ==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-changelog@54.12.0':
-    resolution: {integrity: sha512-FpmGk2ff9MIaUP+brXUTXHGE51g4/eM1ee5jUUgIOVG518Nm/EEqCA/VQIFxokogX+eLJ8ZntfY47vYRlqmbsQ==}
-    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
-    hasBin: true
-
-  '@ckeditor/ckeditor5-dev-ci@54.12.0':
-    resolution: {integrity: sha512-qBlasTVFfZiDuGOpp13veVGQ+DXYm8d+P7tgE+MFkz6MikELpwqfCol2SUqzmQBzrdrxS38I2ny7FOBIQA/duQ==}
+  '@ckeditor/ckeditor5-dev-changelog@54.12.1':
+    resolution: {integrity: sha512-ASqCHUueEhqmMzRoprnWO7EwiXOCLwJtW3p1GmcY7n+Img5hwViC7q9Qnejoe/pJzKwNtzrTJUaPObIgZyAAyA==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
     hasBin: true
 
-  '@ckeditor/ckeditor5-dev-release-tools@54.12.0':
-    resolution: {integrity: sha512-sF0ldfQQ7bPxQ/yd/JawkXOuLDR9fEawESFUnaRIoUkSLSyObmNwu0fvla6T1ICjNNvc5LkgHkiN2qOhzkNdSg==}
+  '@ckeditor/ckeditor5-dev-ci@54.12.1':
+    resolution: {integrity: sha512-AUVryO9iaR0135Y8PZwlMbfTfrXWZwTxE3YSzmkbbiecDs6qbRzAq72vp8kidm9qkjP9nj/su1L1L+ou2Abuig==}
+    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
+    hasBin: true
+
+  '@ckeditor/ckeditor5-dev-release-tools@54.12.1':
+    resolution: {integrity: sha512-T/pvy33z2OyACKEVZI4Fp9dkaUCqygyXoccA2twhixMMNZ+ciDz5WzHxwGLaFpmwNtrMB5wkWloLvHM8cTsQew==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-translations@54.12.0':
-    resolution: {integrity: sha512-TpzSjYdjwy6GyMnJSygdNlxXOOeg4NBegOLbLNeWXC0UfXawM9thY/zBV09gICbMab3zNnfyxaZtbeWe0Et2RA==}
+  '@ckeditor/ckeditor5-dev-translations@54.12.1':
+    resolution: {integrity: sha512-fcKDT5z19sFW98IyJm18Kl6fVd2g5WwgiCM4VCoveq6P+DIy0txe2WVAgxCUNqbjNjUpOEcvYBCdbAOKEdYYkg==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-utils@54.12.0':
-    resolution: {integrity: sha512-iYRWrBl8ZhOCdmpWMr8YGcbW+PmvNik0b7S+9Jq9OliD+RQIOGFaTUWLCsIeEAx4PRji9w1NQoknNw31dfrR8g==}
+  '@ckeditor/ckeditor5-dev-utils@54.12.1':
+    resolution: {integrity: sha512-nCdj5c/qLhaJFfRwtvE/6cKQTTO9e0nRs1UkEDtUAsljU5ogzdufPON/mgHB+9U3NhFvR5H05eLLoCFrk6ndpg==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
 
   '@colordx/core@5.4.3':
@@ -4754,14 +4754,14 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@ckeditor/ckeditor5-dev-bump-year@54.12.0':
+  '@ckeditor/ckeditor5-dev-bump-year@54.12.1':
     dependencies:
       glob: 14.0.7
 
-  '@ckeditor/ckeditor5-dev-changelog@54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.10.0)(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))':
+  '@ckeditor/ckeditor5-dev-changelog@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.10.0)(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))':
     dependencies:
       '@11ty/gray-matter': 2.1.0
-      '@ckeditor/ckeditor5-dev-utils': 54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
+      '@ckeditor/ckeditor5-dev-utils': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
       date-fns: 4.1.0
       glob: 14.0.7
       inquirer: 12.11.1(@types/node@24.10.0)
@@ -4778,15 +4778,15 @@ snapshots:
       - uglify-js
       - webpack
 
-  '@ckeditor/ckeditor5-dev-ci@54.12.0':
+  '@ckeditor/ckeditor5-dev-ci@54.12.1':
     dependencies:
       '@octokit/rest': 22.0.1
       slack-notify: 2.0.7
       snyk: 1.1304.0
 
-  '@ckeditor/ckeditor5-dev-release-tools@54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.10.0)(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))':
+  '@ckeditor/ckeditor5-dev-release-tools@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@24.10.0)(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))':
     dependencies:
-      '@ckeditor/ckeditor5-dev-utils': 54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
+      '@ckeditor/ckeditor5-dev-utils': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
       '@octokit/rest': 22.0.1
       cli-columns: 4.0.0
       glob: 14.0.7
@@ -4805,11 +4805,11 @@ snapshots:
       - uglify-js
       - webpack
 
-  '@ckeditor/ckeditor5-dev-translations@54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))':
+  '@ckeditor/ckeditor5-dev-translations@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))':
     dependencies:
       '@babel/parser': 7.29.7
       '@babel/traverse': 7.29.7(supports-color@8.1.1)
-      '@ckeditor/ckeditor5-dev-utils': 54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
+      '@ckeditor/ckeditor5-dev-utils': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
       glob: 14.0.7
       plural-forms: 0.5.5
       pofile: 1.1.4
@@ -4826,9 +4826,9 @@ snapshots:
       - uglify-js
       - webpack
 
-  '@ckeditor/ckeditor5-dev-utils@54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))':
+  '@ckeditor/ckeditor5-dev-utils@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))':
     dependencies:
-      '@ckeditor/ckeditor5-dev-translations': 54.12.0(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
+      '@ckeditor/ckeditor5-dev-translations': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)(typescript@5.5.4)(webpack@5.106.2(esbuild@0.28.1))
       '@types/postcss-import': 14.0.3
       '@types/through2': 2.0.41
       babel-loader: 10.1.1(@babel/core@7.29.7(supports-color@8.1.1))(webpack@5.106.2(esbuild@0.28.1))
