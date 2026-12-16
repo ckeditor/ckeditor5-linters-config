@@ -55,9 +55,9 @@ describe( 'eslint-config-ckeditor5', () => {
 		} );
 	} );
 
-	// These snippets use syntax that ES2020 does not include. Each snippet is a parsing error
+	// These snippets use syntax added in ES2021 to ES2025. Each snippet is a parsing error
 	// under a lower `ecmaVersion`. The cases fail if the preset does not accept modern syntax.
-	describe( 'ecmaVersion: 2023', () => {
+	describe( 'ecmaVersion: 2025', () => {
 		it( 'parses logical assignment operators', () => {
 			const code = [
 				'let foo = null;',
@@ -154,6 +154,44 @@ describe( 'eslint-config-ckeditor5', () => {
 			const code = [
 				'const pattern = /foo/d;',
 				'const { indices } = pattern.exec( \'foobar\' );',
+				''
+			];
+
+			expect( getParsingErrors( code ) ).toEqual( [] );
+		} );
+
+		it( 'parses the regular expression `v` flag', () => {
+			const code = [
+				'const pattern = /[\\p{L}--[a-z]]/v;',
+				''
+			];
+
+			expect( getParsingErrors( code ) ).toEqual( [] );
+		} );
+
+		it( 'parses import attributes', () => {
+			const code = [
+				'import data from \'./data.json\' with { type: \'json\' };',
+				'',
+				'console.log( data );',
+				''
+			];
+
+			expect( getParsingErrors( code ) ).toEqual( [] );
+		} );
+
+		it( 'parses regular expression modifiers', () => {
+			const code = [
+				'const pattern = /(?i:foo)bar/;',
+				''
+			];
+
+			expect( getParsingErrors( code ) ).toEqual( [] );
+		} );
+
+		it( 'parses duplicate named capture groups', () => {
+			const code = [
+				'const pattern = /(?<year>\\d{4})-\\d{2}|\\d{2}-(?<year>\\d{4})/;',
 				''
 			];
 
