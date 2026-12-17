@@ -33,7 +33,7 @@
     "@eslint/markdown": "^6.6.0",
     "@stylistic/eslint-plugin": "^4.2.0",
     "eslint-plugin-ckeditor5-rules": "workspace:*",
-    "typescript-eslint": "^8.57.0"
+    "typescript-eslint": "^8.58.0"
   },
   "devDependencies": {
     "eslint": "^10.0.0",
