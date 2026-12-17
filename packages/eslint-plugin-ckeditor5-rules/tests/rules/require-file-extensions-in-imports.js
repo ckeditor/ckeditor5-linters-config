@@ -5,7 +5,22 @@
 
 'use strict';
 
+const { mkdirSync, mkdtempSync, writeFileSync } = require( 'node:fs' );
+const { tmpdir } = require( 'node:os' );
 const { join } = require( 'node:path' );
+
+// A directory outside the working directory, with dependencies installed only in its own `node_modules`.
+const fixtureDirectory = mkdtempSync( join( tmpdir(), 'require-file-extensions-in-imports-' ) );
+
+createPackage( 'package-with-exported-package-json', {
+	'./feature': './feature.js',
+	'./package.json': './package.json'
+} );
+
+createPackage( 'package-without-exported-package-json', {
+	'./feature': './feature.js'
+} );
+
 const RuleTester = require( 'eslint' ).RuleTester;
 const parser = require( '@typescript-eslint/parser' );
 
@@ -43,6 +58,20 @@ ruleTester.run( 'require-file-extensions-in-imports', require( '../../lib/rules/
 		{
 			name: 'Import from external dependency that uses "exports" field',
 			code: 'import tokenizer from "postcss/lib/tokenize";'
+		},
+		{
+			name: 'Import from external dependency whose "exports" field does not expose "package.json"',
+			code: 'import indent from "@stylistic/eslint-plugin/rules/indent";'
+		},
+		{
+			name: 'Import from external dependency installed next to the linted file, outside the working directory',
+			code: 'import feature from "package-with-exported-package-json/feature";',
+			filename: join( fixtureDirectory, 'file.js' )
+		},
+		{
+			name: 'Import from external dependency installed next to the linted file, whose "exports" field does not expose "package.json"',
+			code: 'import feature from "package-without-exported-package-json/feature";',
+			filename: join( fixtureDirectory, 'file.js' )
 		},
 
 		// Export all
@@ -88,6 +117,27 @@ ruleTester.run( 'require-file-extensions-in-imports', require( '../../lib/rules/
 	invalid: [
 
 		// Import
+		{
+			name: 'Import of a path not registered in the "exports" field that does not expose "package.json"',
+			code: 'import Something from "@stylistic/eslint-plugin/dist/index";',
+			errors: [
+				'Missing file extension in import/export "@stylistic/eslint-plugin/dist/index"'
+			]
+		},
+		{
+			name: 'Import of a path from a dependency that is not installed',
+			code: 'import Something from "not-installed-package-name/file";',
+			errors: [
+				'Missing file extension in import/export "not-installed-package-name/file"'
+			]
+		},
+		{
+			name: 'Import of a path from a dependency without the "exports" field whose name is also a Node.js built-in module',
+			code: 'import punycode from "punycode/punycode";',
+			errors: [
+				'Missing file extension in import/export "punycode/punycode"'
+			]
+		},
 		{
 			code: 'import Something from "/absolute/path/without/file/extension";',
 			errors: [
@@ -180,3 +230,10 @@ ruleTester.run( 'require-file-extensions-in-imports', require( '../../lib/rules/
 		}
 	]
 } );
+
+function createPackage( name, exports ) {
+	const packageDirectory = join( fixtureDirectory, 'node_modules', name );
+
+	mkdirSync( packageDirectory, { recursive: true } );
+	writeFileSync( join( packageDirectory, 'package.json' ), JSON.stringify( { name, exports } ) );
+}
