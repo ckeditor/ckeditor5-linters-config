@@ -22,7 +22,7 @@ const rulesGeneral = [
 		extends: [ 'js/recommended' ],
 
 		languageOptions: {
-			ecmaVersion: 2023,
+			ecmaVersion: 2025,
 			sourceType: 'module'
 		},
 
