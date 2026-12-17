@@ -469,6 +469,11 @@ ruleTester.run( ruleName, rule, {
 			errors: [ { ...focusError, line: 3 } ]
 		},
 		{
+			name: 'The attribute excluded in a rule nested in a selector with a descendant of the `:focus` element.',
+			code: '.ck-button:focus .ck-icon {\n\t&:not([data-cke-focus-hidden]) {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ { ...focusError, line: 2 } ]
+		},
+		{
 			name: 'The attribute excluded in a rule nested in a rule without `&`.',
 			code: '.ck-button:focus {\n\t.ck-icon {\n\t\t&:not([data-cke-focus-hidden]) {\n\t\t\tcolor: red;\n\t\t}\n\t}\n}',
 			errors: [ { ...focusError, line: 3 } ]
