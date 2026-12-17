@@ -85,6 +85,26 @@ ruleTester.run( ruleName, rule, {
 			code: '.ck-button:where(:not([data-cke-focus-hidden])) {\n\t&:focus {\n\t\tcolor: red;\n\t}\n}'
 		},
 		{
+			name: 'The attribute excluded in a nested rule of the `:focus` selector.',
+			code: '.ck-button:focus {\n\t&:not([data-cke-focus-hidden]) {\n\t\tcolor: red;\n\t}\n}'
+		},
+		{
+			name: 'The attribute excluded two levels below the `:focus` selector.',
+			code: '.ck-button {\n\t&:focus {\n\t\t&:not([data-cke-focus-hidden]) {\n\t\t\tcolor: red;\n\t\t}\n\t}\n}'
+		},
+		{
+			name: 'The attribute excluded in a nested compound with `&` before a combinator.',
+			code: '.ck-button:focus {\n\t&:not([data-cke-focus-hidden]) .ck-icon {\n\t\tcolor: red;\n\t}\n}'
+		},
+		{
+			name: 'A text field in the nested compound with `&`.',
+			code: '.ck-button:focus {\n\t&.ck-input {\n\t\tcolor: red;\n\t}\n}'
+		},
+		{
+			name: 'A rule without own declarations.',
+			code: '.ck-button:focus {\n}\n\n.ck-button:not(:focus) {\n\t& .ck-icon {\n\t}\n}'
+		},
+		{
 			name: 'The resting look that also matches the attribute.',
 			code: '.ck-button:is(:not(:focus), [data-cke-focus-hidden]) {\n\tcolor: red;\n}'
 		},
@@ -99,6 +119,18 @@ ruleTester.run( ruleName, rule, {
 		{
 			name: '`:not(:focus)` with the attribute inside `:not()`.',
 			code: '.ck-button:not(:focus:not([data-cke-focus-hidden])) {\n\tcolor: red;\n}'
+		},
+		{
+			name: '`:not(:focus)` with the attribute excluded in `:where()` inside `:not()`.',
+			code: '.ck-button:not(:focus:where(:not([data-cke-focus-hidden]))) {\n\tcolor: red;\n}'
+		},
+		{
+			name: '`:not(:focus)` with the attribute excluded next to an `:is()` that ends with `:focus` inside `:not()`.',
+			code: '.ck-button:not(:is(.ck-toolbar :focus):not([data-cke-focus-hidden])) {\n\tcolor: red;\n}'
+		},
+		{
+			name: '`:not(:focus)` with the attribute excluded among more selectors of the inner `:not()`.',
+			code: '.ck-button:not(:focus:not(.ck-on, [data-cke-focus-hidden])) {\n\tcolor: red;\n}'
 		},
 		{
 			name: '`:not(:focus)` in `:is()` inside the selector list of an outer `:where()` that lists the attribute.',
@@ -117,6 +149,15 @@ ruleTester.run( ruleName, rule, {
 			code: '.ck-button:focus {\n\toutline: 0;\n\tbox-shadow: none;\n\tborder-color: transparent;\n\tbackground: none;\n\n' +
 				'\t& .ck-icon {\n\t\tborder: 0px none;\n\t}\n\n' +
 				'\t@media (forced-colors: active) {\n\t\tbackground-color: transparent;\n\t}\n}'
+		},
+		{
+			name: 'Resets of the longhand and per-side properties.',
+			code: '.ck-button:focus {\n\toutline-color: transparent;\n\tborder-top-color: transparent;\n' +
+				'\tborder-inline-start-width: 0;\n\tbackground-image: none;\n}'
+		},
+		{
+			name: 'A reset with the same reset in a nested `@supports` rule, whose condition does not count as a declaration.',
+			code: '.ck-button:focus {\n\toutline: none;\n\n\t@supports (display: grid) {\n\t\toutline: 0;\n\t}\n}'
 		},
 		{
 			name: 'A reset in a rule with `:focus` and other selectors.',
@@ -176,9 +217,9 @@ ruleTester.run( ruleName, rule, {
 			options: [ { ignoredSelectors: [ '.ck-search__input' ] } ]
 		},
 		{
-			name: 'A custom ignored selector with more simple selectors and a combinator, of which only the last compound counts.',
-			code: 'input.ck-search:focus {\n\tcolor: red;\n}',
-			options: [ { ignoredSelectors: [ '.ck-form input.ck-search' ] } ]
+			name: 'A custom ignored selector with more simple selectors.',
+			code: 'input.ck-search.ck-on:focus {\n\tcolor: red;\n}',
+			options: [ { ignoredSelectors: [ 'input.ck-search' ] } ]
 		},
 		{
 			name: 'A selector that does not parse.',
@@ -272,9 +313,9 @@ ruleTester.run( ruleName, rule, {
 			errors: [ focusError ]
 		},
 		{
-			name: 'A reset with a declaration in a nested rule.',
+			name: 'A reset with a declaration in a nested rule, reported on the nested rule.',
 			code: '.ck-button:focus {\n\toutline: none;\n\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
-			errors: [ focusError ]
+			errors: [ { ...focusError, line: 4, column: 2 } ]
 		},
 		{
 			name: 'A reset with a declaration in a nested `@media` rule.',
@@ -288,8 +329,14 @@ ruleTester.run( ruleName, rule, {
 		},
 		{
 			name: 'A property of a reset group with a value that only starts with a zero.',
-			code: '.ck-button:focus {\n\toutline-offset: 0.5px;\n}',
+			code: '.ck-button:focus {\n\toutline-width: 0.5px;\n}',
 			errors: [ focusError ]
+		},
+		{
+			name: 'A zero value of an outline, border or background property that does not draw a focus look.',
+			code: '.ck-button:focus {\n\tborder-radius: 0;\n}\n\n.ck-button:focus {\n\tbackground-size: 0;\n}\n\n' +
+				'.ck-button:focus {\n\toutline-offset: 0;\n}',
+			errors: [ { ...focusError, line: 1 }, { ...focusError, line: 5 }, { ...focusError, line: 9 } ]
 		},
 		{
 			name: 'A reset value of another property.',
@@ -329,6 +376,36 @@ ruleTester.run( ruleName, rule, {
 		{
 			name: 'A `:not()` that lists the attribute as another selector.',
 			code: '.ck-button:not(:focus, [data-cke-focus-hidden]) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
+			name: 'A `:not()` with `:focus` inside `:is()` next to the attribute.',
+			code: '.ck-button:not(:is(:focus, [data-cke-focus-hidden])) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
+			name: 'A `:not()` with the attribute next to `:focus`.',
+			code: '.ck-button:not(:focus[data-cke-focus-hidden]) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
+			name: 'A `:not()` with an excluded attribute in a compound with a class next to `:focus`.',
+			code: '.ck-button:not(:focus:not(.ck-on[data-cke-focus-hidden])) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
+			name: 'A `:not()` with the attribute negated twice next to `:focus`.',
+			code: '.ck-button:not(:focus:not(:not([data-cke-focus-hidden]))) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
+			name: 'A `:not()` with the attribute in another compound before `:focus`.',
+			code: '.ck-button:not([data-cke-focus-hidden] :focus) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
+			name: 'A `:not()` with an `:is()` next to `:focus` that excludes the attribute in only one selector.',
+			code: '.ck-button:not(:focus:is(:not([data-cke-focus-hidden]), .ck-on)) {\n\tcolor: red;\n}',
 			errors: [ negatedError ]
 		},
 		{
@@ -375,6 +452,41 @@ ruleTester.run( ruleName, rule, {
 			name: 'A `:focus` inside `:has()` inside `:not()`.',
 			code: '.ck-list:not(:has(.ck-button:focus)) {\n\tcolor: red;\n}',
 			errors: [ negatedError ]
+		},
+		{
+			name: 'A nested rule of a `:focus` selector, reported on the nested rule.',
+			code: '.ck-button:focus {\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ { ...focusError, line: 2, column: 2 } ]
+		},
+		{
+			name: 'A nested rule with `&` and a class, without the attribute.',
+			code: '.ck-button:focus {\n\t&.ck-on {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ { ...focusError, line: 2 } ]
+		},
+		{
+			name: 'The attribute excluded in a rule nested in a descendant of the `:focus` element.',
+			code: '.ck-button:focus {\n\t& .ck-icon {\n\t\t&:not([data-cke-focus-hidden]) {\n\t\t\tcolor: red;\n\t\t}\n\t}\n}',
+			errors: [ { ...focusError, line: 3 } ]
+		},
+		{
+			name: 'The attribute excluded in a rule nested in a rule without `&`.',
+			code: '.ck-button:focus {\n\t.ck-icon {\n\t\t&:not([data-cke-focus-hidden]) {\n\t\t\tcolor: red;\n\t\t}\n\t}\n}',
+			errors: [ { ...focusError, line: 3 } ]
+		},
+		{
+			name: 'A `:not()` with an `:is` without a selector list next to `:focus`.',
+			code: '.ck-button:not(:focus:is) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
+			name: 'A nested rule of a `:not(:focus)` selector.',
+			code: '.ck-button:not(:focus) {\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ { ...negatedError, line: 2 } ]
+		},
+		{
+			name: 'One report for a nested rule of a parent rule with `:focus` in one of its selectors.',
+			code: '.ck-button:focus,\n.ck-list {\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ { ...focusError, line: 3 } ]
 		},
 		{
 			name: 'A button inside an editable.',
@@ -442,7 +554,7 @@ ruleTester.run( ruleName, rule, {
 } );
 
 describe( `${ ruleName } options`, () => {
-	for ( const selector of [ '', '.ck-input, textarea', '.ck-input >' ] ) {
+	for ( const selector of [ '', '.ck-input, textarea', '.ck-input >', '.ck-form .ck-input' ] ) {
 		it( `throws a clear error for the "${ selector }" ignored selector`, () => {
 			const linter = new Linter();
 			const config = {
@@ -452,7 +564,7 @@ describe( `${ ruleName } options`, () => {
 			};
 
 			expect( () => linter.verify( '.ck-button:focus {\n\tcolor: red;\n}', config ) )
-				.toThrow( `The "${ selector }" item of the "ignoredSelectors" option must be a single selector` );
+				.toThrow( `The "${ selector }" item of the "ignoredSelectors" option must be a compound selector without a combinator` );
 		} );
 	}
 } );
