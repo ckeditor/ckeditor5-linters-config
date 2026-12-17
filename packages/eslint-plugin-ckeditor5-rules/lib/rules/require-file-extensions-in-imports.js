@@ -6,6 +6,8 @@
 'use strict';
 
 const { normalize, extname, dirname, sep, parse } = require( 'upath' );
+const { existsSync } = require( 'node:fs' );
+const { join, dirname: getParentDirectory } = require( 'node:path' );
 const { isBuiltin } = require( 'node:module' );
 const { exports: resolveExports } = require( 'resolve.exports' );
 const enhancedResolve = require( 'enhanced-resolve' );
@@ -184,11 +186,12 @@ function isExternalPackage( url ) {
 		return true;
 	}
 
-	// Get path to the `package.json` of the external dependency relative to the current working directory.
-	const packageJsonPath = require.resolve(
-		`${ packageName }/package.json`,
-		{ paths: [ process.cwd() ] }
-	);
+	const packageJsonPath = findPackageJson( packageName );
+
+	if ( !packageJsonPath ) {
+		// The external dependency is not installed.
+		return false;
+	}
 
 	// Load package.json file of the external dependency.
 	const packageJson = require( packageJsonPath );
@@ -202,5 +205,35 @@ function isExternalPackage( url ) {
 		return resolveExports( packageJson, url ).every( extname );
 	} catch {
 		return false;
+	}
+}
+
+/**
+ * Returns the path to the `package.json` file of an external dependency, looked up from the current working directory,
+ * or `null` when the dependency is not installed.
+ *
+ * @param {string} packageName
+ * @returns {string|null}
+ */
+function findPackageJson( packageName ) {
+	try {
+		return require.resolve( `${ packageName }/package.json`, { paths: [ process.cwd() ] } );
+	} catch ( error ) {
+		if ( error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED' ) {
+			return null;
+		}
+	}
+
+	// The `exports` field of the package doesn't expose `package.json`, so look for it in the `node_modules` directories.
+	for ( let directory = process.cwd(); ; directory = getParentDirectory( directory ) ) {
+		const packageJsonPath = join( directory, 'node_modules', packageName, 'package.json' );
+
+		if ( existsSync( packageJsonPath ) ) {
+			return packageJsonPath;
+		}
+
+		if ( getParentDirectory( directory ) === directory ) {
+			return null;
+		}
 	}
 }

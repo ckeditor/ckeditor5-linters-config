@@ -44,6 +44,10 @@ ruleTester.run( 'require-file-extensions-in-imports', require( '../../lib/rules/
 			name: 'Import from external dependency that uses "exports" field',
 			code: 'import tokenizer from "postcss/lib/tokenize";'
 		},
+		{
+			name: 'Import from external dependency whose "exports" field does not expose "package.json"',
+			code: 'import indent from "@stylistic/eslint-plugin/rules/indent";'
+		},
 
 		// Export all
 		{
@@ -88,6 +92,27 @@ ruleTester.run( 'require-file-extensions-in-imports', require( '../../lib/rules/
 	invalid: [
 
 		// Import
+		{
+			name: 'Import of a path not registered in the "exports" field that does not expose "package.json"',
+			code: 'import Something from "@stylistic/eslint-plugin/dist/index";',
+			errors: [
+				'Missing file extension in import/export "@stylistic/eslint-plugin/dist/index"'
+			]
+		},
+		{
+			name: 'Import of a path from a dependency that is not installed',
+			code: 'import Something from "not-installed-package-name/file";',
+			errors: [
+				'Missing file extension in import/export "not-installed-package-name/file"'
+			]
+		},
+		{
+			name: 'Import of a path from a dependency without the "exports" field whose name is also a Node.js built-in module',
+			code: 'import punycode from "punycode/punycode";',
+			errors: [
+				'Missing file extension in import/export "punycode/punycode"'
+			]
+		},
 		{
 			code: 'import Something from "/absolute/path/without/file/extension";',
 			errors: [
