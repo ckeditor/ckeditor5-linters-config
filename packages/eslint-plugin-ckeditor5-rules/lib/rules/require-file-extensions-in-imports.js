@@ -7,7 +7,7 @@
 
 const { normalize, extname, dirname, sep, parse } = require( 'upath' );
 const { existsSync } = require( 'node:fs' );
-const { join, dirname: getParentDirectory } = require( 'node:path' );
+const { join, resolve, dirname: getParentDirectory } = require( 'node:path' );
 const { isBuiltin } = require( 'node:module' );
 const { exports: resolveExports } = require( 'resolve.exports' );
 const enhancedResolve = require( 'enhanced-resolve' );
@@ -69,7 +69,7 @@ module.exports = {
 				return;
 			}
 
-			if ( isExternalPackage( url ) ) {
+			if ( isExternalPackage( url, resolve( dirname( context.filename ) ) ) ) {
 				// URL is third-party dependency, e.g. `lodash-es`
 				return;
 			}
@@ -160,9 +160,10 @@ module.exports = {
  * Example: `@ckeditor/ckeditor5-core/src/index`.
  *
  * @param {string} url
+ * @param {string} directory Directory of the file that contains the import.
  * @returns {boolean}
  */
-function isExternalPackage( url ) {
+function isExternalPackage( url, directory ) {
 	if ( url.startsWith( '.' ) || url.startsWith( '/' ) ) {
 		// URL is a relative or an absolute path.
 		return false;
@@ -186,7 +187,7 @@ function isExternalPackage( url ) {
 		return true;
 	}
 
-	const packageJsonPath = findPackageJson( packageName );
+	const packageJsonPath = findPackageJson( packageName, directory );
 
 	if ( !packageJsonPath ) {
 		// The external dependency is not installed.
@@ -209,15 +210,16 @@ function isExternalPackage( url ) {
 }
 
 /**
- * Returns the path to the `package.json` file of an external dependency, looked up from the current working directory,
+ * Returns the path to the `package.json` file of an external dependency, looked up from the given directory,
  * or `null` when the dependency is not installed.
  *
  * @param {string} packageName
+ * @param {string} directory
  * @returns {string|null}
  */
-function findPackageJson( packageName ) {
+function findPackageJson( packageName, directory ) {
 	try {
-		return require.resolve( `${ packageName }/package.json`, { paths: [ process.cwd() ] } );
+		return require.resolve( `${ packageName }/package.json`, { paths: [ directory ] } );
 	} catch ( error ) {
 		if ( error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED' ) {
 			return null;
@@ -225,14 +227,14 @@ function findPackageJson( packageName ) {
 	}
 
 	// The `exports` field of the package doesn't expose `package.json`, so look for it in the `node_modules` directories.
-	for ( let directory = process.cwd(); ; directory = getParentDirectory( directory ) ) {
-		const packageJsonPath = join( directory, 'node_modules', packageName, 'package.json' );
+	for ( let current = directory; ; current = getParentDirectory( current ) ) {
+		const packageJsonPath = join( current, 'node_modules', packageName, 'package.json' );
 
 		if ( existsSync( packageJsonPath ) ) {
 			return packageJsonPath;
 		}
 
-		if ( getParentDirectory( directory ) === directory ) {
+		if ( getParentDirectory( current ) === current ) {
 			return null;
 		}
 	}
