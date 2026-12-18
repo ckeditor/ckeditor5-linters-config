@@ -20,6 +20,8 @@ const ruleTester = new RuleTester( {
 
 const focusError = { messageId: 'unconditionalFocus' };
 const negatedError = { messageId: 'unconditionalNegatedFocus' };
+const parentFocusError = { messageId: 'unconditionalParentFocus' };
+const parentNegatedError = { messageId: 'unconditionalNegatedParentFocus' };
 
 ruleTester.run( ruleName, rule, {
 	valid: [
@@ -57,8 +59,8 @@ ruleTester.run( ruleName, rule, {
 			code: '.ck-button:focus:where([data-cke-focus-hidden]) {\n\tcolor: red;\n}'
 		},
 		{
-			name: 'A reference to the attribute with a value and uppercase names.',
-			code: '.ck-button:FOCUS:not([DATA-CKE-FOCUS-HIDDEN="true"]) {\n\tcolor: red;\n}'
+			name: 'A reference to the attribute with uppercase names.',
+			code: '.ck-button:FOCUS:not([DATA-CKE-FOCUS-HIDDEN]) {\n\tcolor: red;\n}'
 		},
 		{
 			name: '`:focus` inside `:is()` with the attribute outside it.',
@@ -71,6 +73,14 @@ ruleTester.run( ruleName, rule, {
 		{
 			name: '`:focus` at the end of a selector with a combinator inside `:is()`, with the attribute outside it.',
 			code: '.ck-button:is(.ck-toolbar :focus):where(:not([data-cke-focus-hidden])) {\n\tcolor: red;\n}'
+		},
+		{
+			name: '`:focus` at the end of a selector with a combinator inside `:is()`, with the attribute next to it.',
+			code: '.ck-button:is(.ck-toolbar :focus:not([data-cke-focus-hidden])) {\n\tcolor: red;\n}'
+		},
+		{
+			name: 'The attribute excluded in a compound with a class inside `:where()` next to `:focus`.',
+			code: '.ck-button:focus:where(.ck-on:not([data-cke-focus-hidden])) {\n\tcolor: red;\n}'
 		},
 		{
 			name: '`:focus` inside `:has()` with the attribute in its compound.',
@@ -111,10 +121,6 @@ ruleTester.run( ruleName, rule, {
 		{
 			name: 'The resting look in `:where()` after another pseudo-class.',
 			code: '.ck-button:active:where(:not(:focus), [data-cke-focus-hidden]) {\n\tcolor: red;\n}'
-		},
-		{
-			name: 'The resting look with the attribute in a compound with a class.',
-			code: '.ck-button:is(:not(:focus), .ck-on[data-cke-focus-hidden]) {\n\tcolor: red;\n}'
 		},
 		{
 			name: '`:not(:focus)` with the attribute inside `:not()`.',
@@ -263,6 +269,31 @@ ruleTester.run( ruleName, rule, {
 			errors: [ focusError ]
 		},
 		{
+			name: 'An excluded attribute with a value, which the editor never sets.',
+			code: '.ck-button:focus:not([data-cke-focus-hidden="true"]) {\n\tcolor: red;\n}',
+			errors: [ focusError ]
+		},
+		{
+			name: 'The attribute excluded only from another selector of an `:is()` with `:focus`.',
+			code: '.ck-button:is(:focus, :active:where(:not([data-cke-focus-hidden]))) {\n\tcolor: red;\n}',
+			errors: [ focusError ]
+		},
+		{
+			name: 'The attribute excluded on a descendant in `:has()` next to `:focus`.',
+			code: '.ck-button:focus:has(:not([data-cke-focus-hidden])) {\n\tcolor: red;\n}',
+			errors: [ focusError ]
+		},
+		{
+			name: 'The attribute excluded on an ancestor inside an `:is()` that ends with `:focus`.',
+			code: '.ck-button:is(:not([data-cke-focus-hidden]) :focus) {\n\tcolor: red;\n}',
+			errors: [ focusError ]
+		},
+		{
+			name: 'The attribute excluded only together with a class next to `:focus`.',
+			code: '.ck-button:focus:not(.ck-on[data-cke-focus-hidden]) {\n\tcolor: red;\n}',
+			errors: [ focusError ]
+		},
+		{
 			name: 'The attribute in another selector of the list.',
 			code: '.ck-button:focus,\n.ck-button:focus:where(:not([data-cke-focus-hidden])) {\n\tcolor: red;\n}',
 			errors: [ { ...focusError, line: 1 } ]
@@ -315,7 +346,7 @@ ruleTester.run( ruleName, rule, {
 		{
 			name: 'A reset with a declaration in a nested rule, reported on the nested rule.',
 			code: '.ck-button:focus {\n\toutline: none;\n\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
-			errors: [ { ...focusError, line: 4, column: 2 } ]
+			errors: [ { ...parentFocusError, line: 4, column: 2 } ]
 		},
 		{
 			name: 'A reset with a declaration in a nested `@media` rule.',
@@ -414,6 +445,16 @@ ruleTester.run( ruleName, rule, {
 			errors: [ negatedError ]
 		},
 		{
+			name: 'A `:not(:focus)` inside `:is()` next to the attribute in a compound with a class.',
+			code: '.ck-button:is(:not(:focus), .ck-on[data-cke-focus-hidden]) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
+			name: 'A `:not(:focus)` inside `:is()` next to the attribute with a value, which the editor never sets.',
+			code: '.ck-button:is(:not(:focus), [data-cke-focus-hidden="true"]) {\n\tcolor: red;\n}',
+			errors: [ negatedError ]
+		},
+		{
 			name: 'A `:not(:focus)` inside `:is()` without the attribute.',
 			code: '.ck-button:is(:not(:focus), .ck-on) {\n\tcolor: red;\n}',
 			errors: [ negatedError ]
@@ -456,27 +497,27 @@ ruleTester.run( ruleName, rule, {
 		{
 			name: 'A nested rule of a `:focus` selector, reported on the nested rule.',
 			code: '.ck-button:focus {\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
-			errors: [ { ...focusError, line: 2, column: 2 } ]
+			errors: [ { ...parentFocusError, line: 2, column: 2 } ]
 		},
 		{
 			name: 'A nested rule with `&` and a class, without the attribute.',
 			code: '.ck-button:focus {\n\t&.ck-on {\n\t\tcolor: red;\n\t}\n}',
-			errors: [ { ...focusError, line: 2 } ]
+			errors: [ { ...parentFocusError, line: 2 } ]
 		},
 		{
 			name: 'The attribute excluded in a rule nested in a descendant of the `:focus` element.',
 			code: '.ck-button:focus {\n\t& .ck-icon {\n\t\t&:not([data-cke-focus-hidden]) {\n\t\t\tcolor: red;\n\t\t}\n\t}\n}',
-			errors: [ { ...focusError, line: 3 } ]
+			errors: [ { ...parentFocusError, line: 3 } ]
 		},
 		{
 			name: 'The attribute excluded in a rule nested in a selector with a descendant of the `:focus` element.',
 			code: '.ck-button:focus .ck-icon {\n\t&:not([data-cke-focus-hidden]) {\n\t\tcolor: red;\n\t}\n}',
-			errors: [ { ...focusError, line: 2 } ]
+			errors: [ { ...parentFocusError, line: 2 } ]
 		},
 		{
 			name: 'The attribute excluded in a rule nested in a rule without `&`.',
 			code: '.ck-button:focus {\n\t.ck-icon {\n\t\t&:not([data-cke-focus-hidden]) {\n\t\t\tcolor: red;\n\t\t}\n\t}\n}',
-			errors: [ { ...focusError, line: 3 } ]
+			errors: [ { ...parentFocusError, line: 3 } ]
 		},
 		{
 			name: 'A `:not()` with an `:is` without a selector list next to `:focus`.',
@@ -486,12 +527,27 @@ ruleTester.run( ruleName, rule, {
 		{
 			name: 'A nested rule of a `:not(:focus)` selector.',
 			code: '.ck-button:not(:focus) {\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
-			errors: [ { ...negatedError, line: 2 } ]
+			errors: [ { ...parentNegatedError, line: 2 } ]
 		},
 		{
 			name: 'One report for a nested rule of a parent rule with `:focus` in one of its selectors.',
 			code: '.ck-button:focus,\n.ck-list {\n\t& .ck-icon {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ { ...parentFocusError, line: 3 } ]
+		},
+		{
+			name: 'One report with the message of the own `:focus` when the parent rule also has `:focus`.',
+			code: '.ck-button:focus,\n.ck-list {\n\t&:focus {\n\t\tcolor: red;\n\t}\n}',
 			errors: [ { ...focusError, line: 3 } ]
+		},
+		{
+			name: 'One report with the message of the own `:not(:focus)` when the parent rule also has `:not(:focus)`.',
+			code: '.ck-button:not(:focus) {\n\t&:not(:focus) {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ { ...negatedError, line: 2 } ]
+		},
+		{
+			name: 'Both messages for a `:focus` in the parent rule and an own `:not(:focus)`.',
+			code: '.ck-button:focus {\n\t& .ck-icon:not(:focus) {\n\t\tcolor: red;\n\t}\n}',
+			errors: [ { ...parentFocusError, line: 2 }, { ...negatedError, line: 2 } ]
 		},
 		{
 			name: 'A button inside an editable.',
